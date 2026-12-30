@@ -1,0 +1,30 @@
+stages:
+  - test
+  - mirror
+
+test:
+  stage: test
+  image: python:3.12
+  script:
+    - pip install -U yt-dlp
+    - python src/dsc_yt_t.py --self-test
+    - python src/dsc_yt_t.py "https://www.youtube.com/@NASA" --dry-run -n 1 -o ./test_out
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+
+mirror_to_github:
+  stage: mirror
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache git
+  script:
+    - |
+      if [ -z "${GITHUB_MIRROR_URL:-}" ] || [ -z "${GITHUB_MIRROR_TOKEN:-}" ]; then
+        echo "GITHUB_MIRROR_URL or GITHUB_MIRROR_TOKEN not set. Skipping."
+        exit 0
+      fi
+      AUTH_URL=$(echo "$GITHUB_MIRROR_URL" | sed -E "s#https://#https://x-access-token:${GITHUB_MIRROR_TOKEN}@#")
+      git remote add github "$AUTH_URL" 2>/dev/null || git remote set-url github "$AUTH_URL"
+      git push --prune github +refs/heads/*:refs/heads/* +refs/tags/*:refs/tags/*
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"

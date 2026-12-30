@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsc-yt-t"
+version = "1.0.0"
+description = "Download all videos from a YouTube or Twitch channel"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "dsc_yt_t contributors"}]
+dependencies = ["yt-dlp>=2024.0.0"]
+
+[project.scripts]
+dsc-yt-t = "dsc_yt_t:main"
+dsc-yt-t-gui = "dsc_yt_t_gui:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["dsc_yt_t", "dsc_yt_t_gui"]
